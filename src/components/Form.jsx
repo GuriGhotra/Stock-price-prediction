@@ -7,7 +7,7 @@ const Form = ({ isVisibile, onClose }) => {
   // Handler for Google login
   const handleGoogleLogin = useCallback(async () => {
     try {
-        const response = await fetch('http://127.0.0.1:5000/login/google', {
+        const response = await fetch(`${import.meta.env.VITE_API_URL}/login/google`, {
             method: 'GET',
             credentials: 'include',
             headers: {
@@ -29,7 +29,7 @@ const Form = ({ isVisibile, onClose }) => {
     try {
         const guestId = 'guest_' + Math.random().toString(36).substr(2, 9);
         
-        const response = await fetch('http://127.0.0.1:5000/login/guest', {  // Changed to HTTP
+        const response = await fetch(`${import.meta.env.VITE_API_URL}/login/guest`, {  // Changed to HTTP
             method: 'POST',
             headers: {
                 'Content-Type': 'application/json',

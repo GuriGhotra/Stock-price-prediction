@@ -31,7 +31,7 @@ const ChartComponent = ({ symbol }) => {
     const fetchStockInfo = async () => {
       if (!symbol) return
       try{
-        const response = await fetch(`http://localhost:5000/api/stocks/watchlist`)
+        const response = await fetch(`${import.meta.env.VITE_API_URL}/api/stocks/watchlist`)
         if(!response.ok) throw new Error('Failed to fetch info')
         const data = await response.json()
         const currentStock = data.find(stock => stock.symbol === symbol)
@@ -56,7 +56,7 @@ const ChartComponent = ({ symbol }) => {
       
       try {
         setLoading(true);
-        const url = new URL(`http://localhost:5000/api/stocks/historical/${symbol}`);
+        const url = new URL(`${import.meta.env.VITE_API_URL}/api/stocks/historical/${symbol}`)
         url.searchParams.append('timeframe', timeframe);
         
         const response = await fetch(url);

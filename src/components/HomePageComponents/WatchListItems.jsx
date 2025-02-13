@@ -53,7 +53,7 @@ const WatchlistContainer = ({onSelectStock}) => {
         setLoading(true);
         setError(null);
 
-        const response = await fetch('http://localhost:5000/api/stocks/watchlist');
+        const response = await fetch(`${import.meta.env.VITE_API_URL}/api/stocks/watchlist`)
         if (!response.ok) {
           throw new Error('Failed to fetch stock data');
         }
