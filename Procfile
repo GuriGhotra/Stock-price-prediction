@@ -1,0 +1,1 @@
+web: gunicorn --chdir Backend-Flask app:app
