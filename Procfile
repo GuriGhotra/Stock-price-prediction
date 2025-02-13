@@ -1,1 +1,1 @@
-web: gunicorn --chdir Backend-Flask app:app
+web: gunicorn --chdir Backend-Flask app:googleAuth
