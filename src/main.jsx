@@ -7,7 +7,11 @@ import HomePage from './components/homePage'
 
 createRoot(document.getElementById('root')).render(
   <StrictMode>
-    <LandingPage /> 
-    {/* <HomePage /> */}
-  </StrictMode>,
-)
+    <BrowserRouter>
+      <Routes>
+        <Route path="/" element={<LandingPage />} />
+        <Route path="/home" element={<HomePage />} />
+      </Routes>
+    </BrowserRouter>
+  </StrictMode>
+);
