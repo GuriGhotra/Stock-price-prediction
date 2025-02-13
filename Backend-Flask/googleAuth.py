@@ -16,7 +16,7 @@ os.environ['OAUTHLIB_INSECURE_TRANSPORT'] = '1'  # This allows OAuth without HTT
 
 
 
-app = Flask(__name__, static_folder='dist')
+app = Flask(__name__, static_folder='../dist')
 
 # Serve frontend static files
 @app.route('/', defaults={'path': ''})
