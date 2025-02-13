@@ -16,23 +16,21 @@ os.environ['OAUTHLIB_INSECURE_TRANSPORT'] = '1'  # This allows OAuth without HTT
 
 
 
-app = Flask(__name__, static_folder='../dist')
+app = Flask(__name__, static_folder='dist')
 
 # Serve frontend static files
-@app.route('/')
-def serve():
-    return send_from_directory(app.static_folder, 'index.html')
-
-# Serve static files
+@app.route('/', defaults={'path': ''})
 @app.route('/<path:path>')
-def static_proxy(path):
-    return send_from_directory(app.static_folder, path)
+def serve(path):
+    if path and os.path.exists(os.path.join(app.static_folder, path)):
+        return send_from_directory(app.static_folder, path)
+    return send_from_directory(app.static_folder, 'index.html')
 
 
 CORS(app, supports_credentials=True, resources={
     r"/*": {
         "origins": ["http://localhost:5173","http://localhost:5174",
-                    "http://127.0.0.1:5174", "http://127.0.0.1:5173","https://your-heroku-app.herokuapp.com"],
+                    "http://127.0.0.1:5174", "http://127.0.0.1:5173","https://stockseer-8b2de52a533a.herokuapp.com"],
         "methods": ["GET", "POST", "OPTIONS"],
         "allow_headers": ["Content-Type"],
         "supports_credentials": True
