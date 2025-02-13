@@ -48,8 +48,12 @@ GOOGLE_DISCOVERY_URL = "https://accounts.google.com/.well-known/openid-configura
 
 client = WebApplicationClient(GOOGLE_CLIENT_ID)
 
-# Database setup - update with your actual credentials
-app.config['SQLALCHEMY_DATABASE_URI'] = os.getenv('DATABASE_URL', 'postgresql://postgres:Singhgurwinder1#@localhost:5432/seer_users?sslmode=disable')
+# Database setup
+database_url = os.getenv('DATABASE_URL', 'postgresql://postgres:Singhgurwinder1#@localhost:5432/seer_users?sslmode=disable')
+if database_url.startswith('postgres://'):
+    database_url = database_url.replace('postgres://', 'postgresql://', 1)
+
+app.config['SQLALCHEMY_DATABASE_URI'] = database_url
 app.config['SQLALCHEMY_TRACK_MODIFICATIONS'] = False
 db.init_app(app)
 
