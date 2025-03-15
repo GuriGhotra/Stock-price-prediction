@@ -5,8 +5,15 @@ from functools import lru_cache
 from datetime import datetime, timedelta
 import time
 import random
+import os
+from dotenv import load_dotenv
+
+load_dotenv()
 
 stock_routes = Blueprint('stock_routes', __name__)
+
+# check for production or development
+is_production = os.environ.get('ENVIRONMENT', 'production') == 'production'
 
 FMP_API_KEY = 'z1wO8RoM0YO70SweuyXm9YIzidXH0VPa'
 
@@ -110,6 +117,27 @@ def fetch_with_retry(ticker_symbol, max_retries=2):
 def get_watchlist_data():
     global stock_data_cache, stock_cache_timestamp
     
+    # If we're in production, only use fallback data
+    if is_production:
+        # Construct response from fallback data
+        symbols = ['AAPL', 'MSFT', 'GOOGL', 'TSLA', 'PLTR', 'AMD', 'UPS', 'AMZN', 'NFLX']
+        fallback_results = []
+        for symbol in symbols:
+            if symbol in FALLBACK_DATA:
+                data = FALLBACK_DATA[symbol]
+                logo_url = get_logo_from_cache_or_api(symbol)
+                fallback_results.append({
+                    'symbol': symbol,
+                    'name': data['name'],
+                    'price': data['price'],
+                    'change': data['change'], 
+                    'changePercent': data['changePercent'],
+                    'currency': data['currency'],
+                    'logo': logo_url
+                })
+        return jsonify(fallback_results)
+    
+    # Development code below - only runs when not in production
     # Check if cached data is still valid
     if datetime.now() - stock_cache_timestamp < STOCK_CACHE_DURATION and stock_data_cache:
         print("Returning cached stock data")
@@ -175,6 +203,8 @@ def get_watchlist_data():
             return jsonify(stock_data_cache)
             
         # Last resort fallback - construct from static data
+
+        #### might be redunant code so need to review before publishing
         fallback_results = []
         for symbol in symbols:
             if symbol in FALLBACK_DATA:
@@ -193,8 +223,15 @@ def get_watchlist_data():
     
 @stock_routes.route("/api/stocks/historical/<symbol>", methods=['GET'])
 def get_historical_data(symbol):
+    timeframe = request.args.get('timeframe', '1D')
+    
+    # If we're in production, use only fallback data
+    if is_production:
+        fallback_historical = generate_fallback_historical_data(symbol, timeframe)
+        return jsonify(fallback_historical)
+    
+    # Development code below
     try:
-        timeframe = request.args.get('timeframe', '1D')
         cache_key = f"{symbol}_{timeframe}"
         
         # Check if we have cached data

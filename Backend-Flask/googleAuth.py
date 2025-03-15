@@ -72,7 +72,7 @@ def get_db_connection():
     try:
         conn = psycopg2.connect(
             host = "localhost",
-            database = "seer_users", # Database namee
+            database = "seer_users", # Database name
             user = "postgres", # postgreSql username
             password = os.getenv("DB_PASSWORD"), # PostgreSql password
             port = "5432",
