@@ -30,7 +30,7 @@ def serve(path):
 CORS(app, supports_credentials=True, resources={
     r"/*": {
         "origins": ["http://localhost:5173","http://localhost:5174",
-                    "http://127.0.0.1:5174", "http://127.0.0.1:5173","https://stockseer-8b2de52a533a.herokuapp.com"],
+                    "http://127.0.0.1:5174", "http://127.0.0.1:5173","https://stockseer-8b2de52a533a.herokuapp.com", "http://127.0.0.1:5000"],
         "methods": ["GET", "POST", "OPTIONS"],
         "allow_headers": ["Content-Type"],
         "supports_credentials": True
@@ -101,7 +101,7 @@ def google_login():
         scope = ["openid", "email", "profile"],
     )
 
-    return jsonify({"auth_url": request_uri})
+    return redirect(request_uri)
 
 
 @app.route("/login/google/callback")
