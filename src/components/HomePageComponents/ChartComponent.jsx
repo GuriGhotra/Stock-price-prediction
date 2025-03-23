@@ -65,8 +65,13 @@ const ChartComponent = ({ symbol }) => {
         const data = await response.json();
         setChartData(data);
 
+        // Sorting the date to the right side of the chart
+        const sortedDate = data.sort((a,b) => new Date(a.date) - new Date(b.date))
+
+        setChartData(sortedDate)
+
         // Update chart if we have data and a chart instance
-        if (data.length > 0 && chartInstance.current) {
+        if (sortedDate.length > 0 && chartInstance.current) {
           const option = {
             tooltip: {
               trigger: 'axis',
@@ -74,7 +79,7 @@ const ChartComponent = ({ symbol }) => {
             },
             xAxis: {
               type: 'category',
-              data: data.map(item => item.date),
+              data: sortedDate.map(item => item.date),
               axisLine: {show:false},
               axisTick: {show: false},
               axisLabel: {
@@ -108,17 +113,17 @@ const ChartComponent = ({ symbol }) => {
             }],
             series: [{
               type: 'candlestick',
-              data: data.map(item => [
+              data: sortedDate.map(item => [
                 item.open,
                 item.close,
                 item.low,
                 item.high
               ]),
               itemStyle: {
-                color: '#ef4444',
-                color0: '#22c55e',
-                borderColor: '#ef4444',
-                borderColor0: '#22c55e'
+                color: '#22c55e',
+                color0: '#ef4444',
+                borderColor: '#22c55e',
+                borderColor0: '#ef4444'
               }
             }]
           };

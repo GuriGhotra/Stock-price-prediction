@@ -4,32 +4,36 @@ import Guest from '../assets/guest.png';
 import { X } from 'lucide-react';
 
 const Form = ({ isVisibile, onClose }) => {
-  // Handler for Google login
-  const handleGoogleLogin = useCallback(async () => {
-    try {
-        const response = await fetch(`${import.meta.env.VITE_API_URL}/login/google`, {
-            method: 'GET',
-            credentials: 'include',
-            headers: {
-                'Accept': 'application/json',
-            }
-        });
-        const data = await response.json();
-        
-        if (data.auth_url) {
-            window.location.href = data.auth_url;
-        }
-    } catch (error) {
-        console.error('Error initiating Google login:', error);
-    }
-}, []);
+  // Handler for Google login - using direct navigation instead of fetch
+  const handleGoogleLogin = useCallback(() => {
+    // Get the current domain/origin
+    const currentOrigin = window.location.origin;
+    
+    // Check if we're in development or production
+    const isDevelopment = currentOrigin.includes('localhost') || currentOrigin.includes('127.0.0.1');
+    
+    // Determine the appropriate base URL for login
+    const baseUrl = isDevelopment 
+      ? 'http://127.0.0.1:5000' // Local development backend
+      : 'https://stockseer-8b2de52a533a.herokuapp.com'; // Production backend
+    
+    // Navigate directly to the login endpoint
+    window.location.href = `${baseUrl}/login/google`;
+  }, []);
 
   // Handler for Guest login
   const handleGuestLogin = useCallback(async () => {
     try {
         const guestId = 'guest_' + Math.random().toString(36).substr(2, 9);
         
-        const response = await fetch(`${import.meta.env.VITE_API_URL}/login/guest`, {  // Changed to HTTP
+        // Get appropriate base URL similar to Google login
+        const currentOrigin = window.location.origin;
+        const isDevelopment = currentOrigin.includes('localhost') || currentOrigin.includes('127.0.0.1');
+        const baseUrl = isDevelopment 
+          ? 'http://127.0.0.1:5000' 
+          : 'https://stockseer-8b2de52a533a.herokuapp.com';
+        
+        const response = await fetch(`${baseUrl}/login/guest`, {
             method: 'POST',
             headers: {
                 'Content-Type': 'application/json',
@@ -43,12 +47,13 @@ const Form = ({ isVisibile, onClose }) => {
         
         if (response.ok) {
             onClose();
-            // Handle successful login here
+            // Redirect to home page after successful login
+            window.location.href = "/home";
         }
     } catch (error) {
         console.error('Error logging in as guest:', error);
     }
-}, [onClose]);
+  }, [onClose]);
 
   if (!isVisibile) return null;
 
