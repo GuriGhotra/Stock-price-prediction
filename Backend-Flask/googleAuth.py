@@ -118,13 +118,26 @@ def callback():
         token_endpoint = google_provider_cfg["token_endpoint"]
 
 
+        # Define the correct redirect URL based on environment
+        if app.debug:
+            redirect_url = request.base_url
+        else:
+            # Use the exact URL you configured in Google Cloud Platform
+            redirect_url = "https://stockseer-8b2de52a533a.herokuapp.com/login/google/callback"
+
+        # Handle the authorization response - use the full URL for prod environments
+        auth_response = request.url
+        if not app.debug:
+            # Ensure the URL uses HTTPS in production
+            auth_response = auth_response.replace('http://', 'https://')
+
         # Get tokens
         token_url, headers, body = client.prepare_token_request(
             token_endpoint,
-            authorization_response=request.url,
-            redirect_url=request.base_url,
+            authorization_response=auth_response,
+            redirect_url=redirect_url,
             code=code
-        )
+            )
 
         print("Token request details:", {
             "url": token_url,
