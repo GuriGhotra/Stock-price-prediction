@@ -89,15 +89,12 @@ def google_login():
     google_provider_cfg = get_google_provider_cfg()
     authorization_endpoint = google_provider_cfg["authorization_endpoint"]
 
-    base_url = request.url_root.rstrip('/')
-    redirect_url = f"{base_url}/login/google/callback"
-
     # Preparing the request URI for Google OAuth
     # request for Google Login and provide scope that lets to retrieive user profile
 
     request_uri = client.prepare_request_uri(
         authorization_endpoint,
-        redirect_uri = redirect_url, #"http://127.0.0.1:5000/login/google/callback",
+        redirect_uri = "http://127.0.0.1:5000/login/google/callback",
         scope = ["openid", "email", "profile"],
     )
 
@@ -194,7 +191,7 @@ def callback():
             db.session.commit()
 
             # Set user session 
-            session['user_id'] = user.id
+            session['user_id'] = user.id            
 
             # Redirecting to the home page
             return redirect("/home")
