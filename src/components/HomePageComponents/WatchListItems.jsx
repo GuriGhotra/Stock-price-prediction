@@ -42,6 +42,8 @@ const WatchlistItem = ({ symbol, name, price, change, changePercent, logo, isSel
   );
 };
 
+
+
 const WatchlistContainer = ({ onSelectStock }) => {
   const [stocksData, setStocksData] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -66,7 +68,6 @@ const WatchlistContainer = ({ onSelectStock }) => {
         
         // Use the environment variable for the API URL
         const apiBaseUrl = getApiBaseUrl();
-        console.log("Using API base URL:", apiBaseUrl); // Debug log
 
         const response = await fetch(`${apiBaseUrl}/api/stocks/watchlist`, {
           credentials: 'include'
@@ -139,6 +140,8 @@ const WatchlistContainer = ({ onSelectStock }) => {
     }
   };
 
+  // Loader & animation for the containers
+
   if (loading && stocksData.length === 0) {
     return (
       <div className="w-80 h-screen flex items-center justify-center">
@@ -170,8 +173,9 @@ const WatchlistContainer = ({ onSelectStock }) => {
     );
   }
 
+  //  returning the logic 
   return (
-    <div className="max-w-[700px] my-4 border">
+    <div className="max-w-[700px] my-4 border rounded-md">
       <div className="p-4 border-b shadow-md bg-gray-900">
         <h2 className="text-xl font-bold text-center text-white">Watchlist</h2>
       </div>

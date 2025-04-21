@@ -119,10 +119,9 @@ def callback():
         if app.debug:
             redirect_url = request.base_url
         else:
-            # Use the exact URL you configured in Google Cloud Platform
             redirect_url = "https://stockseer-8b2de52a533a.herokuapp.com/login/google/callback"
 
-        # Handle the authorization response - use the full URL for prod environments
+        # Handle the authorization respons
         auth_response = request.url
         if not app.debug:
             # Ensure the URL uses HTTPS in production
