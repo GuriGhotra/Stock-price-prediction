@@ -1,4 +1,4 @@
-from flask import Flask, redirect, request, send_from_directory,session, jsonify, url_for
+from flask import Flask, redirect, request, send_from_directory,session, jsonify, url_for, Blueprint
 from flask_cors import CORS
 from oauthlib.oauth2 import WebApplicationClient
 import requests
@@ -9,14 +9,26 @@ from dotenv import load_dotenv
 import json
 from database import db, User # importing db and user model
 from fetchStocks import stock_routes
+from financials_route import financial_routes
+from trending_routes import trending_routes
+from prediction_model import prediction_model
+from topEarners import top_earners_routes
+from top_losers import top_losers_routes
 
 load_dotenv()
 
-os.environ['OAUTHLIB_INSECURE_TRANSPORT'] = '1'  # This allows OAuth without HTTPS
+os.environ['OAUTHLIB_INSECURE_TRANSPORT'] = '1'  # allows OAuth without HTTPS
 
 
 
 app = Flask(__name__, static_folder='../dist')
+
+app.register_blueprint(financial_routes)
+app.register_blueprint(trending_routes)
+app.register_blueprint(prediction_model)
+app.register_blueprint(top_earners_routes)
+app.register_blueprint(top_losers_routes) 
+
 
 # Serve frontend static files
 @app.route('/', defaults={'path': ''})
@@ -57,6 +69,7 @@ app.config['SQLALCHEMY_DATABASE_URI'] = database_url
 app.config['SQLALCHEMY_TRACK_MODIFICATIONS'] = False
 db.init_app(app)
 
+
 # Fetch Google OAuth config
 def get_google_provider_cfg():
     try:
@@ -82,6 +95,11 @@ def get_db_connection():
     except psycopg2.Error as e:
         print(f"Database connection error: {e}")
         raise
+
+
+
+## References  - Below code was completed with the help of this guide https://medium.com/@miracyuzakli/user-login-and-registration-with-flask-and-google-oauth-2-0-6f5aee1b64ad
+
 
 # Route to initiate Google Login
 @app.route("/login/google")
@@ -124,7 +142,7 @@ def callback():
         # Handle the authorization respons
         auth_response = request.url
         if not app.debug:
-            # Ensure the URL uses HTTPS in production
+            # Ensuring the URL uses HTTPS in production
             auth_response = auth_response.replace('http://', 'https://')
 
         # Get tokens
@@ -241,6 +259,8 @@ def guest_login():
         print(f"Error in guest login: {str(e)}")
         return jsonify({"success": False, "message": "Failed to create guest account"}), 400
 
+
+
 # Route to fetch user data
 @app.route("/user")
 def get_user():
@@ -249,6 +269,8 @@ def get_user():
         if user:
             return jsonify({"success":True, "user": user.to_dict()})
     return jsonify({"success": False, "message": "Not logged in"}), 401
+
+
 
 if __name__ == "__main__":
     with app.app_context():

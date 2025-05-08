@@ -2,14 +2,29 @@ import React, { useState, useEffect, useRef } from 'react';
 import * as echarts from 'echarts';
 import { Loader2 } from 'lucide-react';
 import PredictionButton from './PredictionButton';
+import Financials from './Financials';
+import PredictionChart from './PredictionChart';
 
 const ChartComponent = ({ symbol }) => {
   const [loading, setLoading] = useState(false);
   const [chartData, setChartData] = useState([]);
   const [timeframe, setTimeframe] = useState('1D');
-  const [stockInfo, setStockInfo] = useState(null)
+  const [stockInfo, setStockInfo] = useState(null);
   const chartRef = useRef(null);
   const chartInstance = useRef(null);
+  const prevSymbolRef = useRef(symbol);
+
+  // Prediction state variables
+  const [predictionData, setPredictionData] = useState(null);
+  const [predictionLoading, setPredictionLoading] = useState(false);
+
+  // Reset prediction data when symbol changes
+  useEffect(() => {
+    if (prevSymbolRef.current !== symbol) {
+      setPredictionData(null);
+      prevSymbolRef.current = symbol;
+    }
+  }, [symbol]);
 
   // Initialize chart on first render
   useEffect(() => {
@@ -25,29 +40,69 @@ const ChartComponent = ({ symbol }) => {
     };
   }, []);
 
-
-  // Fetch price and info
+  // Fetch price and info from all available sources
   useEffect(() => {
     const fetchStockInfo = async () => {
-      if (!symbol) return
-      try{
-        const response = await fetch(`${import.meta.env.VITE_API_URL}/api/stocks/watchlist`)
-        if(!response.ok) throw new Error('Failed to fetch info')
-        const data = await response.json()
-        const currentStock = data.find(stock => stock.symbol === symbol)
-        if(currentStock) {
-          setStockInfo(currentStock)
+      if (!symbol) return;
+      
+      try {
+        // API base URL
+        const API_URL = import.meta.env.VITE_API_URL || 'http://127.0.0.1:5000';
+        
+        // Sources to check - including the new top-losers endpoint
+        const sources = [
+          '/api/stocks/watchlist',
+          '/api/stocks/trending',
+          '/api/stocks/top-earners',
+          '/api/stocks/top-losers' // Add the top-losers endpoint
+        ];
+        
+        // Try each source until we find the stock
+        for (const source of sources) {
+          try {
+            const response = await fetch(`${API_URL}${source}`, {
+              credentials: 'include'
+            });
+            
+            if (response.ok) {
+              const data = await response.json();
+              const stockData = data.find(stock => stock.symbol === symbol);
+              
+              if (stockData) {
+                // Ensure all numeric values are converted properly
+                const normalizedStock = {
+                  ...stockData,
+                  price: typeof stockData.price === 'string' ? parseFloat(stockData.price) : stockData.price,
+                  change: typeof stockData.change === 'string' ? parseFloat(stockData.change) : stockData.change,
+                  changePercent: typeof stockData.changePercent === 'string' ? parseFloat(stockData.changePercent) : stockData.changePercent
+                };
+                
+                setStockInfo(normalizedStock);
+                console.log(`Found stock ${symbol} in ${source}`, normalizedStock);
+                return; // Exit once found
+              }
+            }
+          } catch (err) {
+            console.log(`Error fetching from ${source}:`, err);
+            // Continue to next source if there's an error
+          }
         }
+        
+        // If we get here, the stock wasn't found in any source
+        console.log(`Stock ${symbol} not found in any source`);
+      } catch (error) {
+        console.log('Error in stock info fetch process:', error);
       }
-      catch (error){
-        console.log('Error fetching stock info:', error)
-      }
-    }
-    fetchStockInfo()
-    const interval = setInterval(fetchStockInfo, 60000)
-    return () => clearInterval(interval)
-    }, [symbol])
-
+    };
+    
+    fetchStockInfo();
+    
+    // Set up the interval refresh
+    const interval = setInterval(fetchStockInfo, 60000);
+    
+    // Clear interval on cleanup
+    return () => clearInterval(interval);
+  }, [symbol]);
 
   // Fetch data and update chart when symbol or timeframe changes
   useEffect(() => {
@@ -56,19 +111,19 @@ const ChartComponent = ({ symbol }) => {
       
       try {
         setLoading(true);
-        const url = new URL(`${import.meta.env.VITE_API_URL}/api/stocks/historical/${symbol}`)
+        const API_URL = import.meta.env.VITE_API_URL || 'http://127.0.0.1:5000';
+        const url = new URL(`${API_URL}/api/stocks/historical/${symbol}`);
         url.searchParams.append('timeframe', timeframe);
         
         const response = await fetch(url);
         if (!response.ok) throw new Error('Failed to fetch data');
         
         const data = await response.json();
-        setChartData(data);
 
         // Sorting the date to the right side of the chart
-        const sortedDate = data.sort((a,b) => new Date(a.date) - new Date(b.date))
+        const sortedDate = data.sort((a,b) => new Date(a.date) - new Date(b.date));
 
-        setChartData(sortedDate)
+        setChartData(sortedDate);
 
         // Update chart if we have data and a chart instance
         if (sortedDate.length > 0 && chartInstance.current) {
@@ -153,6 +208,15 @@ const ChartComponent = ({ symbol }) => {
     return () => window.removeEventListener('resize', handleResize);
   }, []);
 
+  const handlePredictionData = (data) => {
+    setPredictionData(data);
+    setPredictionLoading(false);
+  };
+  
+  const handleBeforePrediction = () => {
+    setPredictionLoading(true);
+  };
+
   return (
     <div className='w-2/3 p-6 tracking-wide'>
        {/* Header with Title, Price, and Change */}
@@ -176,6 +240,8 @@ const ChartComponent = ({ symbol }) => {
           </div>
         </div>
       </div>
+
+      {/*  Chart Component */}
       <div className='rounded-lg bg-white'>
         {loading ? (
           <div className="h-[600px] flex justify-center items-center">
@@ -207,7 +273,30 @@ const ChartComponent = ({ symbol }) => {
             </button>
           ))}
         </div>
-      <PredictionButton />
+        {/* External components */}
+        <PredictionButton 
+        symbol={symbol} 
+        onPredictionData={handlePredictionData}
+        onBeforeRequest={handleBeforePrediction}
+      />
+      
+      {(predictionData || predictionLoading) && (
+        <PredictionChart 
+          predictionData={predictionData}
+          symbol={symbol}
+          isLoading={predictionLoading}
+        />
+      )}
+      
+      {/* Only render Financials if stockInfo is available */}
+      {stockInfo && (
+        <div className="mt-8">
+          <Financials 
+            selectedStock={stockInfo} 
+            key={`financials-${symbol}-${stockInfo.price}`} // Force re-render when data changes
+          />
+        </div>
+      )}
     </div>
   );
 };

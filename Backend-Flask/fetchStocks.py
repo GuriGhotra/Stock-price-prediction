@@ -171,7 +171,6 @@ def get_historical_data(symbol):
         else:
             url = f'https://financialmodelingprep.com/api/v3/historical-chart/{interval}/{symbol}?apikey={FMP_API_KEY}'
         
-        print(f"Fetching historical data from URL: {url}")
         response = requests.get(url, timeout=10)
         
         if response.status_code != 200:

@@ -7,7 +7,7 @@ const WatchlistItem = ({ symbol, name, price, change, changePercent, logo, isSel
   return (
     <div className={`flex items-center justify-between p-4 hover:bg-gray-800 hover:text-white rounded-lg transition duration-300 ease-in-out cursor-pointer ${isSelected ? 'bg-gray-800 text-white' : ''}`}>
       <div className="flex items-center gap-3">
-        <div className="w-10 h-10 rounded-full overflow-hidden flex items-center justify-center">
+        <div className="w-10 h-10 rounded-full overflow-hidden flex items-center justify-center bg-gray-800">
           {logo ? (
             <img 
               src={logo}

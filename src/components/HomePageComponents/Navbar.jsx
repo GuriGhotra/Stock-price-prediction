@@ -55,10 +55,10 @@ return (
             <span className='text-[#06D6A0] font-bold'>Stock</span> Seer
           </h1>
           <div className="flex gap-4">
-            <button className="flex items-center gap-2 px-4 py-2 text-gray-700 hover:text-black cursor-pointer">
+            {/* <button className="flex items-center gap-2 px-4 py-2 text-gray-700 hover:text-black cursor-pointer">
               <House size={20}/>
               Home
-            </button>
+            </button> */}
             <button className="flex items-center gap-2 px-4 py-2 text-gray-700 hover:text-black cursor-pointer">
               <User size={20}/>
               {loading ? 'Loading...' : user ? user.name : 'Profile'}
