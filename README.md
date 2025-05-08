@@ -17,3 +17,8 @@ https://stockseer-8b2de52a533a.herokuapp.com/home
 Or 
 
 Add the end of Landing Page URL add path /home to access it.
+
+<!-- To run the application please install the dependencies -->
+install dependencies from the requirements.txt
+
+<!-- Deployment issue -->
