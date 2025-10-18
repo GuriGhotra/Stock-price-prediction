@@ -28,7 +28,7 @@ def load_prediction_model():
     try:
         # load the Keras model
         _model   = keras_load_model(MODEL_PATH)
-        # load your MinMaxScaler
+        # load MinMaxScaler
         _scaler  = joblib.load(SCALER_PATH)
         print("Model and scaler loaded successfully")
         return True
@@ -73,7 +73,7 @@ def get_prediction(symbol):
     if len(arr) < seq_len:
         return jsonify({"error": f"Need {seq_len} days, got {len(arr)}"}), 400
 
-    # 🌟 SLICE OUT the last 60 rows, not just one row
+    # SLICE OUT the last 60 rows, not just one row
     seq    = arr[-seq_len:]              # shape (60,2)
     scaled = _scaler.transform(seq)      # scale each of those 60 rows
 

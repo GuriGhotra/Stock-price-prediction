@@ -21,4 +21,4 @@ Add the end of Landing Page URL add path /home to access it.
 <!-- To run the application please install the dependencies -->
 install dependencies from the requirements.txt
 
-<!-- Deployment issue -->
+

@@ -49,12 +49,12 @@ const ChartComponent = ({ symbol }) => {
         // API base URL
         const API_URL = import.meta.env.VITE_API_URL || 'http://127.0.0.1:5000';
         
-        // Sources to check - including the new top-losers endpoint
+        // Sources to check
         const sources = [
           '/api/stocks/watchlist',
           '/api/stocks/trending',
           '/api/stocks/top-earners',
-          '/api/stocks/top-losers' // Add the top-losers endpoint
+          '/api/stocks/top-losers'
         ];
         
         // Try each source until we find the stock
